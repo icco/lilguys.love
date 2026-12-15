@@ -5,6 +5,7 @@ import { SiteHeader } from "@icco/react-common/SiteHeader"
 import { WebVitals } from "@icco/react-common/WebVitals"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { connection } from "next/server"
 import type { ReactNode } from "react"
 
 import { site } from "@/lib/site"
@@ -23,7 +24,13 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: site.name, description: site.description },
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode
+}) {
+  // The nonce CSP in src/proxy.ts only reaches per-request renders.
+  await connection()
   return (
     <html lang="en">
       <body>

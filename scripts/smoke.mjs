@@ -88,15 +88,30 @@ try {
   assert.equal(home.status, 200)
   assert.equal(home.headers.get("x-powered-by"), null)
   assert.equal(home.headers.get("x-content-type-options"), "nosniff")
-  assert.match(
-    home.headers.get("content-security-policy") || "",
-    /frame-ancestors 'none'/
-  )
-  assert.doesNotMatch(
-    home.headers.get("content-security-policy") || "",
-    /unsafe-eval/
-  )
-  assert.match(await home.text(), /<h1[\s>]/)
+  const csp = home.headers.get("content-security-policy") || ""
+  assert.match(csp, /frame-ancestors 'none'/)
+  const scriptSrc = csp.match(/script-src ([^;]+)/)?.[1] || ""
+  assert.doesNotMatch(scriptSrc, /unsafe-inline|unsafe-eval/)
+  const nonce = scriptSrc.match(/'nonce-([^']+)'/)?.[1]
+  assert.ok(nonce, "script-src carries a per-request nonce")
+  const homeHtml = await home.text()
+  assert.match(homeHtml, /<h1[\s>]/)
+  for (const [, attrs] of homeHtml.matchAll(/<script\b([^>]*)>/g)) {
+    assert.ok(attrs.includes(`nonce="${nonce}"`), "Every script is nonced")
+  }
+  const againNonce = (await fetch(base)).headers
+    .get("content-security-policy")
+    ?.match(/script-src [^;]*'nonce-([^']+)'/)?.[1]
+  assert.ok(againNonce, "Second response carries a nonce")
+  assert.notEqual(againNonce, nonce, "Nonce changes per request")
+  for (const p of ["/healthz-extra", "/iconXsvg", "/_next/staticky"]) {
+    const lookalike = await fetch(new URL(p, base))
+    assert.match(
+      lookalike.headers.get("content-security-policy") || "",
+      /nonce-/,
+      `${p} is not excluded from the proxy`
+    )
+  }
   const archive = await fetch(`${base}/archive`)
   assert.equal(archive.status, 200)
   assert.match(await archive.text(), /The archive/)
