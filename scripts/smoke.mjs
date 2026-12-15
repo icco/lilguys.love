@@ -6,6 +6,7 @@ import os from "node:os"
 import path from "node:path"
 import { setTimeout } from "node:timers/promises"
 
+import { JSDOM } from "jsdom"
 import sharp from "sharp"
 
 // Set SMOKE_BASE_URL to test a running Docker container instead.
@@ -96,8 +97,9 @@ try {
   assert.ok(nonce, "script-src carries a per-request nonce")
   const homeHtml = await home.text()
   assert.match(homeHtml, /<h1[\s>]/)
-  for (const [, attrs] of homeHtml.matchAll(/<script\b([^>]*)>/g)) {
-    assert.ok(attrs.includes(`nonce="${nonce}"`), "Every script is nonced")
+  const homeDocument = new JSDOM(homeHtml).window.document
+  for (const script of homeDocument.querySelectorAll("script")) {
+    assert.equal(script.getAttribute("nonce"), nonce, "Every script is nonced")
   }
   const againNonce = (await fetch(base)).headers
     .get("content-security-policy")
