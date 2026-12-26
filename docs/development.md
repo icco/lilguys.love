@@ -1,6 +1,6 @@
 # Development
 
-Use Node 26 and pnpm 12.16.1.
+Use Node 26 and pnpm 12.31.0.
 
 `@icco/react-common` comes from GitHub Packages. pnpm only reads registry credentials from your user config, so store a token that can read the package there (never in the repo `.npmrc`):
 
