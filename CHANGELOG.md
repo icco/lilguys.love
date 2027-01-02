@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/icco/lilguys.love/compare/v1.0.0...v1.0.1) (2027-01-02)
+
+### Miscellaneous Chores
+
+* **deps:** bump minimatch from 11.0.23 to 11.0.31 ([#53](https://github.com/icco/lilguys.love/issues/53)) ([a6e677d](https://github.com/icco/lilguys.love/commit/a6e677da2e2c1ac3ce3dd7c936fb2cf9d1336369))
+
 ## 1.0.0 (2026-12-28)
 
 ### Features
